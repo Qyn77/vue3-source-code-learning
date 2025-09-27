@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    // 指定编译后输出文件的目录
+    "outDir": "dist",
+    // 是否生成源代码映射文件（用于调试时关联编译后的代码与源代码）
+    "sourceMap": true,
+    // 指定编译后的 JavaScript 代码遵循的 ECMAScript 标准版本
+    "target": "es2016",
+    // 指定生成的模块代码格式（esnext 表示使用最新的模块系统）
+    "module": "esnext",
+    // 指定模块解析策略（node 表示采用 Node.js 的模块解析方式）
+    "moduleResolution": "node",
+    // 是否启用严格模式检查（false 表示不启用严格检查）
+    "strict": false,
+    // 是否允许导入 JSON 文件作为模块
+    "resolveJsonModule": true,
+    // 是否允许 CommonJS 模块和 ES 模块之间的互操作
+    "esModuleInterop": true,
+    // 指定 JSX 代码的处理方式（preserve 表示保留 JSX 语法不转换）
+    "jsx": "preserve",
+    // 指定编译过程中需要包含的库文件（esnext 表示最新 ES 特性，dom 表示浏览器 DOM 相关 API）
+    "lib": ["esnext", "dom"],
+    "baseUrl": ".",
+    "paths":{
+      "@vue/*":["packages/*/src"]
+    }
+
+  }
+}
