@@ -1,10 +1,165 @@
-// packages/shared/src/index.ts
-function isObject(value) {
-  return typeof value === "object" && value !== null;
+// packages/reactivity/src/effect.ts
+function effect(fn, options) {
+  const _effect = new ReactiveEffect(fn, () => {
+    _effect.run();
+  });
+  _effect.run();
+}
+var activeEffect;
+function preCleanEffect(effect2) {
+  effect2._deepsLength = 0;
+  effect2._trackId++;
+}
+function postCleanEffect(effect2) {
+  if (effect2.deps.length > effect2._deepsLength) {
+    for (let i = effect2._deepsLength; i < effect2.deps.length; i++) {
+      cleanDepEffect(effect2.desp[i], effect2);
+    }
+    effect2._deps.length = effect2._deepsLength;
+  }
+}
+var ReactiveEffect = class {
+  // 创建的 effect 是响应式的
+  // fn 用户编写的函数
+  // 如果fn中依赖的数据发生变化之后，需要重新调用 --> run()
+  constructor(fn, scheduler) {
+    this.fn = fn;
+    this.scheduler = scheduler;
+    this._trackId = 0;
+    // 用于记录当前的effect执行了几次
+    this.deps = [];
+    this._deepsLength = 0;
+    this._running = 0;
+    this.active = true;
+  }
+  run() {
+    if (!this.active) {
+      return this.fn();
+    }
+    let lastEffect = activeEffect;
+    try {
+      activeEffect = this;
+      preCleanEffect(this);
+      this._running++;
+      return this.fn();
+    } finally {
+      this._running--;
+      postCleanEffect(this);
+      activeEffect = lastEffect;
+    }
+  }
+  stop() {
+    this.active = false;
+  }
+};
+function cleanDepEffect(dep, effect2) {
+  dep.delete(effect2);
+  if (dep.size === 0) {
+    dep.cleanup();
+  }
+}
+function trackEffect(effect2, dep) {
+  if (dep.get(effect2) !== effect2._trackId) {
+    dep.set(effect2, effect2._trackId);
+    let oldDep = effect2.deps[effect2._deepsLength];
+    if (oldDep !== dep) {
+      if (oldDep) {
+        cleanDepEffect(oldDep, effect2);
+      }
+      effect2.deps[effect2._deepsLength++] = dep;
+    } else {
+      effect2._deepsLength++;
+    }
+  }
+}
+function triggerEffects(dep) {
+  for (const effect2 of dep.keys()) {
+    if (!effect2._running) {
+      if (effect2.scheduler) {
+        effect2.scheduler();
+      }
+    }
+  }
 }
 
-// packages/reactivity/src/index.ts
-console.log(
-  isObject("test")
-);
+// packages/reactivity/src/reactiveEffect.ts
+var targetMap = /* @__PURE__ */ new WeakMap();
+var createDep = (cleanup, key) => {
+  const dep = /* @__PURE__ */ new Map();
+  dep.cleanup = cleanup;
+  dep.name = key;
+  return dep;
+};
+function track(target, key) {
+  if (activeEffect) {
+    let depsMap = targetMap.get(target);
+    if (!depsMap) {
+      targetMap.set(target, depsMap = /* @__PURE__ */ new Map());
+    }
+    let dep = depsMap.get(key);
+    if (!dep) {
+      depsMap.set(
+        key,
+        dep = createDep(() => {
+          depsMap.delete(key);
+        }, key)
+      );
+    }
+    trackEffect(activeEffect, dep);
+  }
+}
+function trigger(target, key, newValue, oldValue) {
+  const depsMap = targetMap.get(target);
+  if (!depsMap) {
+    return;
+  }
+  let dep = depsMap.get(key);
+  if (dep) {
+    triggerEffects(dep);
+  }
+}
+
+// packages/reactivity/src/baseHandle.ts
+var mutableHandlers = {
+  // receiver 是实例本身 例如 let proxy = reactive(obj)  proxy就是receiver
+  get(target, key, receiver) {
+    if (key === "__v_isReactive" /* IS_REACTIVE */) return true;
+    track(target, key);
+    let res = Reflect.get(target, key, receiver);
+    if (typeof target === "object") {
+      return reactive(res);
+    }
+    return res;
+  },
+  set(target, key, value, receiver) {
+    let oldValue = target[key];
+    let result = Reflect.set(target, key, value, receiver);
+    if (oldValue !== value) {
+      trigger(target, key, value, oldValue);
+    }
+    return result;
+  }
+};
+
+// packages/reactivity/src/reactive.ts
+var reactiveMap = /* @__PURE__ */ new WeakMap();
+function createReactiveObiect(target) {
+  if (typeof target !== "object") return target;
+  if (target["__v_isReactive" /* IS_REACTIVE */]) return target;
+  const exitsProxy = reactiveMap.get(target);
+  if (exitsProxy) return exitsProxy;
+  let proxy = new Proxy(target, mutableHandlers);
+  reactiveMap.set(target, proxy);
+  return proxy;
+}
+function reactive(target) {
+  return createReactiveObiect(target);
+}
+export {
+  activeEffect,
+  effect,
+  reactive,
+  trackEffect,
+  triggerEffects
+};
 //# sourceMappingURL=reactivity.js.map

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <div id="app">
+    </div>
+</body>
+
+
+<script type="module">
+    // // 导入官方的响应式模块
+    // import { reactive, effect } from "/node_modules/@vue/reactivity/dist/reactivity.esm-browser.js";
+    let app = document.getElementById("app");
+    // 自己写的
+    import { reactive, effect}  from "./reactivity.js";
+
+    // 创建响应式对象
+    const info = reactive({ name: "张三", age: {
+    age1:18,
+    age2:28
+    } });
+    app.innerHTML = `年龄: ${info.age}`
+    // 创建副作用函数，当响应式数据变化时会自动执行
+    effect(() => {
+        console.log(`年龄发生变化: ${info.age.age1}`);
+        app.innerHTML = `年龄: ${info.age.age1}`
+    });
+    console.log("初始信息:", info);
+    // 2秒后修改年龄，会触发effect函数重新执行
+    let time = setTimeout(() => {
+        // 修改响应式对象的属性
+        info.age.age1++;
+        clearTimeout(time);
+        setTimeout(
+            ()=> {info.name = 123
+                console.log(info)
+            },1000
+        )
+    }, 1000);
+    
+</script>
+
+</html>

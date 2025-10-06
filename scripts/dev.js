@@ -30,7 +30,7 @@ esbuild
     platform: "browser", // 打包后给浏览器使用
     sourcemap: true, // 可以调试源代码
     format, // cjs,esm,iife
-    globalName: pkg.buildOpitions?.name,
+    globalName: pkg.buildOptions?.name,
   })
   .then((ctx) => {
     console.log("start dev");
