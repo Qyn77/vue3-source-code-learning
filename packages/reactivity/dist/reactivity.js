@@ -13,9 +13,9 @@ function preCleanEffect(effect2) {
 function postCleanEffect(effect2) {
   if (effect2.deps.length > effect2._deepsLength) {
     for (let i = effect2._deepsLength; i < effect2.deps.length; i++) {
-      cleanDepEffect(effect2.desp[i], effect2);
+      cleanDepEffect(effect2.deps[i], effect2);
     }
-    effect2._deps.length = effect2._deepsLength;
+    effect2.deps.length = effect2._deepsLength;
   }
 }
 var ReactiveEffect = class {
@@ -30,9 +30,18 @@ var ReactiveEffect = class {
     this.deps = [];
     this._deepsLength = 0;
     this._running = 0;
+    this._dirtyLevel = 4 /* Dirty */;
+    // 脏值 控制计算属性
     this.active = true;
   }
+  get dirty() {
+    return this._dirtyLevel === 4 /* Dirty */;
+  }
+  set dirty(level) {
+    this._dirtyLevel = level ? 4 /* Dirty */ : 0 /* NoDirty */;
+  }
   run() {
+    this._dirtyLevel = 0 /* NoDirty */;
     if (!this.active) {
       return this.fn();
     }
@@ -74,6 +83,7 @@ function trackEffect(effect2, dep) {
 }
 function triggerEffects(dep) {
   for (const effect2 of dep.keys()) {
+    effect2.dirty = true;
     if (!effect2._running) {
       if (effect2.scheduler) {
         effect2.scheduler();
@@ -126,7 +136,7 @@ var mutableHandlers = {
     if (key === "__v_isReactive" /* IS_REACTIVE */) return true;
     track(target, key);
     let res = Reflect.get(target, key, receiver);
-    if (typeof target === "object") {
+    if (typeof res === "object" && res !== null) {
       return reactive(res);
     }
     return res;
@@ -187,15 +197,12 @@ var RefImpl = class {
 };
 function trackRefValue(ref2) {
   if (activeEffect) {
-    trackEffect(
-      activeEffect,
-      ref2.dep = createDep(
-        () => {
-          ref2.dep = void 0;
-        },
-        "undefined"
-      )
-    );
+    if (!ref2.dep) {
+      ref2.dep = createDep(() => {
+        ref2.dep = void 0;
+      }, "ref");
+    }
+    trackEffect(activeEffect, ref2.dep);
   }
 }
 function triggerRefValue(ref2) {
@@ -249,8 +256,57 @@ function proxyRefs(objectWithRef) {
     }
   });
 }
+
+// packages/shared/src/index.ts
+function isFunction(value) {
+  return typeof value === "function";
+}
+
+// packages/reactivity/src/computed.ts
+function computed(getterOrOptions) {
+  let onlyGetter = isFunction(getterOrOptions);
+  let getter;
+  let setter;
+  if (onlyGetter) {
+    getter = getterOrOptions;
+    setter = () => {
+    };
+  } else {
+    getter = getterOrOptions.get;
+    setter = getterOrOptions.set;
+  }
+  return new ComputedRefImpl(getter, setter);
+}
+var ComputedRefImpl = class {
+  constructor(getter, setter) {
+    this.setter = setter;
+    this.effect = new ReactiveEffect(
+      () => {
+        return getter();
+      },
+      // 计算属性依赖的值变化了，我们应该触发effect重新执行
+      () => {
+        this.effect.dirty = true;
+        triggerRefValue(this);
+      }
+    );
+    this.effect.computed = this;
+  }
+  get value() {
+    if (this.effect.dirty) {
+      this._value = this.effect.run();
+    }
+    trackRefValue(this);
+    return this._value;
+  }
+  set value(value) {
+    this.setter(value);
+  }
+};
 export {
+  ReactiveEffect,
   activeEffect,
+  computed,
   effect,
   proxyRefs,
   reactive,
@@ -259,6 +315,8 @@ export {
   toRef,
   toRefs,
   trackEffect,
-  triggerEffects
+  trackRefValue,
+  triggerEffects,
+  triggerRefValue
 };
 //# sourceMappingURL=reactivity.js.map

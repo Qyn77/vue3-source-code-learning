@@ -3,8 +3,8 @@
 *  为了防止同一个对象被重复的代理（比如我创建了一个person对象，然后我进行了两次传递给reactive），我们通过 WeakMap 做了一个缓存，如果已经被代理，就返回之前存储的代理对象
 *  为了防止已经被代理的对象继续被代理，我们就进行判断，其是否具有 reactiveFalgs.IS_REACTIVE 这个属性，如果有就说明传递进来的已经是一个代理对象了，直接返回就好
 */
-
-import { reactiveFalgs, mutableHandlers } from "./baseHandle";
+import { reactiveFalgs } from  "./constants"
+import { mutableHandlers } from "./baseHandle";
 
 // 做缓存,记录代理后的结果，可以复用
 const reactiveMap = new WeakMap();

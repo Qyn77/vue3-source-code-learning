@@ -1,3 +1,5 @@
+import { DirtyLevels } from "./constants";
+
 /**
  *  默认情况下我们提供一个方法，用户提供一个执行函数，我们会根据这个执行函数创建出一个响应的 effect
  *  响应的 effect 默认会先执行一次，当函数的数据变化后，会重新执行 effect
@@ -7,8 +9,6 @@
  *            等函数执行结束之后就将其进行销毁，这样在 effect 外部访问的属性就不会收集到这个 effect
  */
 export function effect(fn, options?) {
-  // 创建一个响应式effect 数据变化后可以重新执行
-
   // 创建一个effect，只要依赖的属性变化了就要执行回调
   const _effect = new ReactiveEffect(fn, () => {
     _effect.run();
@@ -24,21 +24,35 @@ function preCleanEffect(effect) {
 function postCleanEffect(effect) {
   if (effect.deps.length > effect._deepsLength) {
     for (let i = effect._deepsLength; i < effect.deps.length; i++) {
-      cleanDepEffect(effect.desp[i], effect); // 删除映射表中对应的effect
+      cleanDepEffect(effect.deps[i], effect); // 删除映射表中对应的effect
     }
-    effect._deps.length = effect._deepsLength;
+    effect.deps.length = effect._deepsLength;
   }
 }
-class ReactiveEffect {
+export class ReactiveEffect {
   _trackId = 0; // 用于记录当前的effect执行了几次
   deps = [];
   _deepsLength = 0;
   _running = 0;
+  _dirtyLevel = DirtyLevels.Dirty; // 脏值 控制计算属性
   public active = true; // 创建的 effect 是响应式的
   // fn 用户编写的函数
   // 如果fn中依赖的数据发生变化之后，需要重新调用 --> run()
   constructor(public fn, public scheduler) {}
+
+  public get dirty() {
+    // 对外暴露布尔语义，内部存储仍使用数值 _dirtyLevel
+    return this._dirtyLevel === DirtyLevels.Dirty;
+  }
+
+  public set dirty(level) {
+    this._dirtyLevel = level ? DirtyLevels.Dirty : DirtyLevels.NoDirty
+  }
+
   run() {
+    // 每次执行之后都让脏值变成不脏
+    this._dirtyLevel = DirtyLevels.NoDirty
+
     // 让 fn 执行
     if (!this.active) {
       return this.fn(); // 不是激活的，执行后不做额外的处理
@@ -95,6 +109,9 @@ export function trackEffect(effect, dep) {
 
 export function triggerEffects(dep) {
   for (const effect of dep.keys()) {
+    // 无论当前是否脏，触发更新时都需要标记为脏并执行调度器
+    effect.dirty = true
+
     if (!effect._running) {
       if (effect.scheduler) {
         // 如果不是正在执行才能执行

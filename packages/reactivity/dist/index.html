@@ -12,7 +12,7 @@
     </div>
 </body>
 
-
+<!-- reactive,effect的相关练习测试 -->
 <!-- <script type="module">
     // // 导入官方的响应式模块
     // import { reactive, effect } from "/node_modules/@vue/reactivity/dist/reactivity.esm-browser.js";
@@ -46,7 +46,9 @@
     
 </script> -->
 
-<script type="module">
+
+<!-- ref,toRefs,proxyRefs的相关练习测试 -->
+<!-- <script type="module">
     // import { reactive, effect, toRefs, ref} from "/node_modules/@vue/reactivity/dist/reactivity.esm-browser.js";
     import { reactive, effect, toRefs, ref,proxyRefs} from "./reactivity.js";
     let app = document.getElementById("app");
@@ -70,6 +72,32 @@
         }, 1000)
 
     }, 1000)
+</script> -->
+
+<!-- computed的相关练习测试 -->
+<script type="module">
+    /** 描述实现原理：
+    *  计算属性 维护了dirty 属性，默认就是true，稍后运行过一次后会将dirty置为false，并且稍后依赖的值变化后会将dirty置为true，
+    *  计算属性也是一个effect 依赖的属性会收集这个计算属性 当前值变化后 会让computedEffect的dirty为true，
+    *  计算属性具有收集能力，可以收集对应的effect，依赖的值变化后会触发对应的effect，
+    */
+    // import { reactive, effect, toRefs, ref, computed } from "/node_modules/@vue/reactivity/dist/reactivity.esm-browser.js";
+    import { reactive, effect, toRefs, ref,proxyRefs,computed} from "./reactivity.js";
+    let app = document.getElementById("app");
+    const a = ref(1)
+    const b = ref(2)
+    const res = computed(() => {
+    return a.value + b.value
+    })
+    console.log(res)
+    effect(() => {
+        app.innerHTML = `${res.value}`
+    })
+    setTimeout(() => {
+        a.value = 100
+        console.log(res.value)
+    }, 2000)
+
 </script>
 
 </html>
