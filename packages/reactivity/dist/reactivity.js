@@ -155,10 +155,109 @@ function createReactiveObiect(target) {
 function reactive(target) {
   return createReactiveObiect(target);
 }
+function toReactive(value) {
+  return typeof value === "object" ? reactive(value) : value;
+}
+
+// packages/reactivity/src/ref.ts
+function ref(value) {
+  return createRef(value);
+}
+function createRef(value) {
+  return new RefImpl(value);
+}
+var RefImpl = class {
+  // 用于收集对应的effect
+  constructor(rawValue) {
+    this.rawValue = rawValue;
+    this._v_isRef = true;
+    this._value = toReactive(rawValue);
+  }
+  get value() {
+    trackRefValue(this);
+    return this._value;
+  }
+  set value(newValue) {
+    if (newValue !== this.rawValue) {
+      this.rawValue = newValue;
+      this._value = newValue;
+      triggerRefValue(this);
+    }
+  }
+};
+function trackRefValue(ref2) {
+  if (activeEffect) {
+    trackEffect(
+      activeEffect,
+      ref2.dep = createDep(
+        () => {
+          ref2.dep = void 0;
+        },
+        "undefined"
+      )
+    );
+  }
+}
+function triggerRefValue(ref2) {
+  let dep = ref2.dep;
+  if (dep) {
+    triggerEffects(dep);
+  }
+}
+function toRef(object, key) {
+  return new ObjectRefImpl(object, key);
+}
+var ObjectRefImpl = class {
+  // 增加ref标识
+  constructor(_object, _key) {
+    this._object = _object;
+    this._key = _key;
+    this._v_isRef = true;
+  }
+  get value() {
+    return this._object[this._key];
+  }
+  set value(newValue) {
+    this._object[this._key] = newValue;
+  }
+};
+function toRefs(object) {
+  const ret = {};
+  for (const key in object) {
+    ret[key] = toRef(object, key);
+  }
+  return ret;
+}
+function proxyRefs(objectWithRef) {
+  return new Proxy(objectWithRef, {
+    get(target, key, receiver) {
+      let r = Reflect.get(target, key, receiver);
+      if (r && r._v_isRef) {
+        return r.value;
+      }
+      return r;
+    },
+    set(target, key, value, receiver) {
+      const oldValue = target[key];
+      if (oldValue !== value) {
+        if (oldValue && oldValue._v_isRef) {
+          oldValue.value = value;
+          return true;
+        }
+        return Reflect.set(target, key, value, receiver);
+      }
+    }
+  });
+}
 export {
   activeEffect,
   effect,
+  proxyRefs,
   reactive,
+  ref,
+  toReactive,
+  toRef,
+  toRefs,
   trackEffect,
   triggerEffects
 };

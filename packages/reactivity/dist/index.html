@@ -13,7 +13,7 @@
 </body>
 
 
-<script type="module">
+<!-- <script type="module">
     // // 导入官方的响应式模块
     // import { reactive, effect } from "/node_modules/@vue/reactivity/dist/reactivity.esm-browser.js";
     let app = document.getElementById("app");
@@ -44,6 +44,32 @@
         )
     }, 1000);
     
+</script> -->
+
+<script type="module">
+    // import { reactive, effect, toRefs, ref} from "/node_modules/@vue/reactivity/dist/reactivity.esm-browser.js";
+    import { reactive, effect, toRefs, ref,proxyRefs} from "./reactivity.js";
+    let app = document.getElementById("app");
+    const test = ref({
+        name: 123,
+        age: {
+            age1: 123,
+            age2: 123
+        }
+    })
+    let { name, age } = proxyRefs(toRefs(test.value))
+    console.log(name)
+    console.log(age)
+    effect(() => {
+        app.innerHTML = `${age.age1}`
+    })
+    setTimeout(() => {
+        age.value.age1 = 99999999
+        setTimeout(() => {
+            test.value.age.age1 = 99999
+        }, 1000)
+
+    }, 1000)
 </script>
 
 </html>

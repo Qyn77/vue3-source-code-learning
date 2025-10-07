@@ -30,3 +30,7 @@ function createReactiveObiect(target) {
 export function reactive(target) {
   return createReactiveObiect(target);
 }
+
+export function toReactive(value){
+    return (typeof value === 'object') ? reactive(value) : value;
+}
