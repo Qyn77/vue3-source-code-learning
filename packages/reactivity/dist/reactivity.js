@@ -153,7 +153,7 @@ var mutableHandlers = {
 
 // packages/reactivity/src/reactive.ts
 var reactiveMap = /* @__PURE__ */ new WeakMap();
-function createReactiveObiect(target) {
+function createReactiveObject(target) {
   if (typeof target !== "object") return target;
   if (target["__v_isReactive" /* IS_REACTIVE */]) return target;
   const exitsProxy = reactiveMap.get(target);
@@ -163,7 +163,7 @@ function createReactiveObiect(target) {
   return proxy;
 }
 function reactive(target) {
-  return createReactiveObiect(target);
+  return createReactiveObject(target);
 }
 function toReactive(value) {
   return typeof value === "object" ? reactive(value) : value;
@@ -258,6 +258,9 @@ function proxyRefs(objectWithRef) {
 }
 
 // packages/shared/src/index.ts
+function isObject(value) {
+  return typeof value === "object" && value !== null;
+}
 function isFunction(value) {
   return typeof value === "function";
 }
@@ -303,6 +306,42 @@ var ComputedRefImpl = class {
     this.setter(value);
   }
 };
+
+// packages/reactivity/src/apiWatch.ts
+function watch(source, cb, options = {}) {
+  return doWatch(source, cb, options);
+}
+function doWatch(source, cb, { deep }) {
+  const reactiveGetter = (source2) => {
+    return traverse(source2, deep === false ? 1 : void 0);
+  };
+  let getter = () => reactiveGetter(source);
+  let oldValue;
+  const job = () => {
+    const newValue = effect2.run();
+    cb(newValue, oldValue);
+    oldValue = newValue;
+  };
+  const effect2 = new ReactiveEffect(getter, job);
+  oldValue = effect2.run();
+}
+function traverse(source, depth, currentDepth = 0, seen = /* @__PURE__ */ new Set()) {
+  if (!isObject(source)) return source;
+  if (seen.has(source)) {
+    return source;
+  }
+  seen.add(source);
+  if (depth) {
+    if (depth <= currentDepth) {
+      return source;
+    }
+    currentDepth++;
+  }
+  for (let key in source) {
+    traverse(source[key], depth, currentDepth, seen);
+  }
+  return source;
+}
 export {
   ReactiveEffect,
   activeEffect,
@@ -317,6 +356,7 @@ export {
   trackEffect,
   trackRefValue,
   triggerEffects,
-  triggerRefValue
+  triggerRefValue,
+  watch
 };
 //# sourceMappingURL=reactivity.js.map

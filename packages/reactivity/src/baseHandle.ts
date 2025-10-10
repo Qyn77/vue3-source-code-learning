@@ -6,12 +6,12 @@
 
 import { track, trigger } from "./reactiveEffect";
 import { reactive } from "./reactive";
-import { reactiveFalgs } from  "./constants";
+import { reactiveFlags } from "./constants";
 // proxy 需要搭配 Reflect 来使用
 export const mutableHandlers: ProxyHandler<any> = {
   // receiver 是实例本身 例如 let proxy = reactive(obj)  proxy就是receiver
   get(target, key, receiver) {
-    if (key === reactiveFalgs.IS_REACTIVE) return true;
+    if (key === reactiveFlags.IS_REACTIVE) return true;
 
     // 当取值的时候 应该让响应式属性和effect映射起来
 

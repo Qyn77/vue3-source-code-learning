@@ -1,4 +1,4 @@
-export enum reactiveFalgs {
+export enum reactiveFlags {
   IS_REACTIVE = "__v_isReactive",
 }
 

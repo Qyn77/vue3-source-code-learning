@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+</body>
+<script type="module">
+    import { watch,reactive } from '/node_modules/vue/dist/vue.esm-browser.js'
+    // import { reactive, effect, toRefs, ref, proxyRefs, computed,watch } from "./reactivity.js";
+
+    const state = reactive({ name: "张三", age: 18 })
+
+    watch(state, (newVal, oldVal) => {
+        console.log("old", oldVal);
+        console.log("new", newVal);
+    });
+
+    // 正确：修改内部属性（会被响应式系统捕获）
+    setTimeout(() => {
+        state.name = "李四"; // 修改属性，触发watch
+        // 或 state.age = 19;
+    }, 1000);
+</script>
+
+</html>
