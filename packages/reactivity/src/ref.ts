@@ -49,7 +49,6 @@ export function triggerRefValue(ref) {
     }
 }
 
-
 // toref 将一个对象的属性转换成ref
 // 1* 创建一个对象，这个对象的value属性是用户传递的值
 
@@ -108,4 +107,8 @@ export function proxyRefs(objectWithRef) {
            
         }
     })
+}
+
+export function isRef(value){
+  return  !!(value && value._v_isRef)
 }

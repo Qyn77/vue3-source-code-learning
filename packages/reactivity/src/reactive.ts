@@ -34,3 +34,7 @@ export function reactive(target) {
 export function toReactive(value){
     return (typeof value === 'object') ? reactive(value) : value;
 }
+
+export function isReactive(value){
+  return !!(value && value[reactiveFlags.IS_REACTIVE])
+}
