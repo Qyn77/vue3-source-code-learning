@@ -1,28 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-</head>
+  </head>
 
-<body>
+  <body>
     <div id="app"></div>
-</body>
-<script type="module">
+  </body>
+  <script type="module">
     // runtime-dom 它的作用就是提供DOM api (提供一系列dom操作的api）
-    
 
     // createRenderer 我们可以自己创建渲染器   （自己提供渲染方式）
     // render 用内置的渲染器来进行渲染（渲染dom元素）
     // h 方法可以创建一个虚拟dom
-    import { createRenderer, render, h } from "/node_modules/@vue/runtime-dom/dist/runtime-dom.esm-browser.js"
-    import { rendererOptions } from "./runtime-dom.js"
-    const app = document.querySelector("#app")
-    let ele = h("h1",{style:{color:"red"},class:"title",onClick:()=>{alert("hello")}}, "handsome jw")
-    console.log(rendererOptions)
-    console.log(ele)
+    import {
+      // createRenderer, render,
+      h,
+    } from "/node_modules/@vue/runtime-dom/dist/runtime-dom.esm-browser.js";
+    import { render } from "./runtime-dom.js";
+
+    const app = document.querySelector("#app");
+    let ele = h(
+      "h1",
+      {
+        style: { color: "red" },
+        class: "title",
+        onClick: () => {
+          alert("hello");
+        },
+      },
+      "handsome jw"
+    );
     // const renderer = createRenderer({
     //     createElement(type) {  // 需要创建一个元素
     //         console.log(type)
@@ -36,10 +46,9 @@
     //     }
     // })
     // console.log(renderer)
-    
-    // 使用我们自己写的 options
-    const renderer = createRenderer(rendererOptions)
-    renderer.render(ele, app)
-</script>
 
+    // 使用我们自己写的 options
+    // const renderer = createRenderer(rendererOptions)
+    render(ele, app);
+  </script>
 </html>
