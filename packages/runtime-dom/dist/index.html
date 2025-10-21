@@ -17,9 +17,9 @@
     // h 方法可以创建一个虚拟dom
     import {
       // createRenderer, render,
-      h,
+      // h,
     } from "/node_modules/@vue/runtime-dom/dist/runtime-dom.esm-browser.js";
-    import { render } from "./runtime-dom.js";
+    import { render,h} from "./runtime-dom.js";
 
     const app = document.querySelector("#app");
     let ele = h(
@@ -33,6 +33,8 @@
       },
       "handsome jw"
     );
+    let test = h("div","dashabiyangbowen")
+    console.log(test)
     // const renderer = createRenderer({
     //     createElement(type) {  // 需要创建一个元素
     //         console.log(type)
@@ -50,5 +52,18 @@
     // 使用我们自己写的 options
     // const renderer = createRenderer(rendererOptions)
     render(ele, app);
+
+
+/*  h(类型，属性，儿子)
+    h（类型，儿子）
+
+    h 函数的实现思路
+    1.两个参数，第二个参数可能是属性，或者虚拟节点（v_isVnode）
+    2.第二个参数就是一个数组 -》 儿子
+    3.其他情况就是属性
+    4.直接传递非对象的，文本
+    5.不能出现超过三个参数的时候，第二个只能是属性
+    6.如果超过三个参数，后面的都是儿子
+*/
   </script>
 </html>
