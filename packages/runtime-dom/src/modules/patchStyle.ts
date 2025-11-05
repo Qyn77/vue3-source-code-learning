@@ -7,8 +7,10 @@ export function patchStyle(el, prevValue, nextValue){
     if(prevValue){
         for(let key in prevValue){
             // 看之前的属性现在有没有，如果没有就删掉
-            if(nextValue[key] == null){
-                style[key] = ''
+            if(nextValue){
+                if(nextValue[key] == null){
+                    style[key] = ''
+                }
             }
         }
     }
